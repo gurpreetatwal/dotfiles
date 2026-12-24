@@ -64,7 +64,13 @@ zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'
 
 # Update terminal title to show current directory and running command
 preexec () {
- print -Pn "\e]0;[`pwd | sed "s:$HOME:~:"`]: $1\a"
+  local folder="${PWD/#$HOME/~}"
+  local title="[$folder]: $1"
+  local title_start=$'\e]0;' title_end=$'\a'
+
+  # Don't use `print -P`: it would run any $(...) in the command a second time.
+  # (V) makes control characters visible, so they can't end the title early.
+  print -rn -- "${title_start}${(V)title}${title_end}"
 }
 
 # Allow for local configuration
